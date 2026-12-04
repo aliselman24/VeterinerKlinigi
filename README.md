@@ -1,31 +1,288 @@
-# Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+<p align="center">
+  <img src="./docs/readme-banner.svg" width="100%" alt="Veteriner Kliniği — BSM 311 Web Programlama projesi" />
+</p>
 
-## Proje Hakkında
+<h1 align="center">Veteriner Kliniği Yönetim Sistemi</h1>
 
-BSM 311 Web Programlama dersi kapsamında geliştirilen veteriner kliniği yönetim sistemidir.
+<p align="center">Klinik operasyonları ve evcil hayvan kayıtları için geliştirilen Türkçe ASP.NET Core MVC uygulaması.</p>
 
-## Planlanan Özellikler
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&amp;logo=dotnet&amp;logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/ASP.NET_Core-MVC-17365D?style=flat-square" alt="ASP.NET Core MVC" />
+  <img src="https://img.shields.io/badge/EF_Core-10-512BD4?style=flat-square" alt="Entity Framework Core 10" />
+  <img src="https://img.shields.io/badge/SQLite-Database-0F766E?style=flat-square&amp;logo=sqlite&amp;logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=flat-square&amp;logo=bootstrap&amp;logoColor=white" alt="Bootstrap 5.3.3" />
+</p>
 
-- Klinik ve hizmet yönetimi
-- Veteriner hekim yönetimi
-- Evcil hayvan ve aşı takibi
-- Randevu oluşturma ve çakışma kontrolü
-- Rol bazlı yetkilendirme
-- Admin paneli
-- REST API
-- MCP yapay zekâ entegrasyonu
+<p align="center">
+  <a href="#moduller">Modüller</a> ·
+  <a href="#mimari">Mimari</a> ·
+  <a href="#is-akislari">İş akışları</a> ·
+  <a href="#veri-modeli">Veri modeli</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#arayuz">Arayüz</a> ·
+  <a href="#depo">Depo</a>
+</p>
 
-## Kullanılacak Teknolojiler
+---
 
-- ASP.NET Core MVC (.NET 10)
-- C#
-- Entity Framework Core
-- SQLite
-- ASP.NET Core Identity
-- Bootstrap 5
-- REST API
-- Model Context Protocol (MCP)
+BSM 311 Web Programlama dersi kapsamında geliştirilen bu projede yönetici, klinik bilgilerini ve hekim müsaitliğini yönetir. Üyeler giriş yaparak kendi evcil hayvan kayıtlarını oluşturur ve günceller.
 
-## Proje Durumu
+<a name="moduller"></a>
 
-Geliştirme aşamasında.
+## 🐾 Modüller
+
+| Modül | Mevcut işlev | Kaynak |
+| --- | --- | --- |
+| 📊 Yönetim paneli | Klinik, hizmet, uzmanlık, hekim, evcil hayvan ve aşı sayaçları ile rol ve randevu durumu dağılımı | [Dashboard](Areas/Admin/Views/Dashboard/Index.cshtml) |
+| 🏥 Klinik ve çalışma saatleri | Klinik bilgileri ve haftalık çalışma saatlerinin yönetimi. Aynı gün içindeki çakışan çalışma saatleri reddedilir. | [Klinik servisi](Services/ClinicManagementService.cs) |
+| 🧾 Hizmet ve uzmanlık | Kliniğe bağlı hizmetlerin süre ve ücret bilgileri ile uzmanlık kategorilerinin yönetimi | [Hizmet ekranları](Areas/Admin/Views/Services) · [Uzmanlık ekranları](Areas/Admin/Views/Specialties) |
+| 🩺 Hekim ve müsaitlik | Hekim profili ve giriş hesabı oluşturma, uzmanlık ve hizmet eşleştirme, tarih bazlı müsaitlik yönetimi | [Hekim servisi](Services/VeterinarianManagementService.cs) |
+| 🐕 Evcil hayvan kayıtları | Üyeler kendi kayıtlarını listeler, ekler, düzenler ve siler. Bağlı randevu veya aşı kaydı varsa silme engellenir. | [Üye servisi](Services/PetManagementService.cs) |
+| 🔐 Hesap ve roller | Üye kaydı, e-posta doğrulaması, oturum açma ve role göre erişim | [Identity sayfaları](Areas/Identity/Pages/Account) |
+
+| Rol | Uygulamadaki erişim |
+| --- | --- |
+| `Admin` | Yönetim paneli ve klinik, hizmet, uzmanlık, hekim, müsaitlik modülleri |
+| `Veteriner` | Yönetici tarafından oluşturulan hekim profiline bağlı giriş hesabı |
+| `Üye` | Kendi evcil hayvan kayıtları ve bu kayıtların aşı/randevu sayaçları |
+
+### 🗺️ Yol haritası
+
+- **Veri modelinde ve sayaçlarda yer alan modüller** — Randevu oluşturma ve onaylama ekranları ile aşı ve muayene geçmişi ekranları planlanıyor.
+- **Planlanan entegrasyonlar** — REST API ve Model Context Protocol (MCP).
+
+<a name="mimari"></a>
+
+## 🏗️ Mimari
+
+MVC controller’ları, modül servisleri üzerinden SQLite’a erişir ve Razor View’ları döndürür. Kayıt ve giriş için ASP.NET Core Identity, Razor Pages kullanır. [Uygulama yapılandırması](Program.cs)
+
+```mermaid
+flowchart TD
+    Browser["Tarayıcı"]
+    Browser --> MVC["ASP.NET Core MVC<br/>Genel, üye ve Admin controller’ları"]
+    Browser --> Account["Razor Pages<br/>Kayıt ve giriş"]
+    Account --> Identity["ASP.NET Core Identity"]
+    Identity -->|"Rol denetimi"| MVC
+    MVC --> Views["Razor Views + Bootstrap"]
+    Views -->|"HTML yanıtı"| Browser
+    MVC --> Services["Uygulama servisleri<br/>Klinik, hekim, evcil hayvan, dashboard"]
+    Services --> Context["EF Core · ApplicationDbContext"]
+    Identity --> Context
+    Context --> Database[("SQLite · app.db")]
+
+    classDef entry fill:#0F766E,color:#FFFFFF,stroke:#0F766E
+    classDef data fill:#17365D,color:#FFFFFF,stroke:#365A81
+    class Browser,Views entry
+    class Context,Database data
+```
+
+<a name="is-akislari"></a>
+
+## 🔀 İş Akışları
+
+### Admin · Hekim müsaitliği ekleme
+
+```mermaid
+flowchart TD
+    Start["Admin · Hekim detayı"] --> Form["Tarih, başlangıç ve bitiş saatini gir"]
+    Form --> Check{"Saat sırası geçerli ve aralık<br/>kliniğin çalışma saatleri içinde mi?"}
+    Check -->|"Hayır"| Error["Formda doğrulama hatası göster"]
+    Check -->|"Evet"| Overlap{"Hekimin aynı gününde<br/>çakışan müsaitlik var mı?"}
+    Overlap -->|"Evet"| Error
+    Overlap -->|"Hayır"| Save["Müsaitliği kaydet"]
+    Save --> Detail["Hekim detayına dön"]
+    classDef success fill:#0F766E,color:#FFFFFF,stroke:#0F766E
+    class Save,Detail success
+```
+
+### Üye · Evcil hayvan kaydı
+
+```mermaid
+flowchart TD
+    Register["Üye kaydı oluştur"] --> Confirm["E-posta adresini doğrula"]
+    Confirm --> Login["Giriş yap"]
+    Login --> Pets["Evcil Hayvanlarım"]
+    Pets --> Add["Ad, tür, ırk, doğum tarihi ve kilo gir"]
+    Add --> Validate{"Form geçerli mi?"}
+    Validate -->|"Hayır"| Add
+    Validate -->|"Evet"| Save["Kaydı oturumdaki üyeye bağla"]
+    Save --> Detail["Kayıt detayını göster"]
+    classDef success fill:#0F766E,color:#FFFFFF,stroke:#0F766E
+    class Pets,Detail success
+```
+
+<a name="veri-modeli"></a>
+
+## 🗄️ Veri Modeli
+
+Şema, klinik ve Identity tablolarının temel ilişkilerini ve seçili alanlarını gösterir. `VeterinarianService` hekimi kendi kliniğindeki hizmete bağlar. `Appointment`, bu eşleşmeyi bileşik foreign key olarak kullanır. [EF Core eşlemeleri](Data/ApplicationDbContext.cs) · [Migration dosyaları](Data/Migrations)
+
+```mermaid
+erDiagram
+    Clinic ||..o{ ClinicWorkingHour : "çalışma saati"
+    Clinic ||..o{ ClinicService : "hizmet"
+    Clinic ||..o{ Veterinarian : "hekim"
+    AspNetUsers ||..o| Veterinarian : "hekim hesabı"
+    AspNetUsers ||..o{ Pet : "sahiplik"
+    Veterinarian ||..o{ VeterinarianAvailability : "müsaitlik"
+    Veterinarian ||--o{ VeterinarianSpecialties : "uzmanlık eşleşmesi"
+    Specialty ||--o{ VeterinarianSpecialties : "hekim eşleşmesi"
+    Veterinarian ||--o{ VeterinarianService : "hizmet eşleşmesi"
+    ClinicService ||--o{ VeterinarianService : "hekim eşleşmesi"
+    Pet ||..o{ VaccinationRecord : "aşı kaydı"
+    Pet ||..o{ Appointment : "randevu"
+    VeterinarianService ||..o{ Appointment : "hekim ve hizmet"
+    Appointment ||--o| ExaminationNote : "muayene notu"
+
+    Clinic {
+        int Id PK
+        string Name
+    }
+    ClinicWorkingHour {
+        int Id PK
+        int ClinicId FK
+        int DayOfWeek
+        time OpensAt
+        time ClosesAt
+    }
+    ClinicService {
+        int Id PK
+        int ClinicId FK
+        int DurationMinutes
+        decimal Fee
+    }
+    AspNetUsers {
+        string Id PK
+    }
+    Veterinarian {
+        int Id PK
+        int ClinicId FK
+        string UserId FK
+    }
+    Specialty {
+        int Id PK
+        string Name
+    }
+    VeterinarianSpecialties {
+        int SpecialtiesId PK, FK
+        int VeterinariansId PK, FK
+    }
+    VeterinarianService {
+        int VeterinarianId PK, FK
+        int ClinicServiceId PK, FK
+        int ClinicId FK
+    }
+    VeterinarianAvailability {
+        int Id PK
+        int VeterinarianId FK
+        date Date
+        time StartsAt
+        time EndsAt
+    }
+    Pet {
+        int Id PK
+        string OwnerId FK
+        string Name
+    }
+    VaccinationRecord {
+        int Id PK
+        int PetId FK
+        date AdministeredOn
+        date NextDoseOn
+    }
+    Appointment {
+        int Id PK
+        int PetId FK
+        int VeterinarianId FK
+        int ClinicServiceId FK
+        datetime StartsAtUtc
+        int Status
+    }
+    ExaminationNote {
+        int AppointmentId PK, FK
+        datetime RecordedAtUtc
+    }
+```
+
+<a name="kurulum"></a>
+
+## 🚀 Kurulum
+
+**Gereksinimler** · Git ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). EF Core migration’ları SQLite dosyasını oluşturur.
+
+### 1. Depoyu al ve veritabanını oluştur
+
+```sh
+git clone https://github.com/aliselman24/VeterinerKlinigi.git
+cd VeterinerKlinigi
+dotnet restore
+dotnet tool install --global dotnet-ef --version 10.0.11
+dotnet ef database update
+```
+
+Makinede `dotnet-ef` 10.0.x zaten kuruluysa kurulum satırını atla. Varsayılan bağlantı `app.db` dosyasını kullanır. [Bağlantı ayarı](appsettings.json) · [EF Core CLI](https://learn.microsoft.com/en-us/ef/core/cli/dotnet)
+
+### 2. İsteğe bağlı · Yerel Admin hesabı
+
+Yönetim panelini denemek için aşağıdaki komutları PowerShell’de proje kökünde çalıştır. Seeder, `Development` ortamında Sakarya Üniversitesi uzantılı (`@sakarya.edu.tr` veya `@ogr.sakarya.edu.tr`) bir adres ve yerel bir parola ister. Değerler User Secrets ile proje dosyalarının dışında tutulur. [Admin seeder](Data/DevelopmentAdminSeeder.cs) · [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+
+```powershell
+dotnet user-secrets set 'DemoAdmin:Email' (Read-Host 'Üniversite e-posta adresi')
+$adminPassword = Read-Host 'Yerel admin parolası' -AsSecureString
+try {
+    $adminCredential = [System.Net.NetworkCredential]::new('', $adminPassword)
+    dotnet user-secrets set 'DemoAdmin:Password' $adminCredential.Password
+} finally {
+    Remove-Variable -Name adminPassword, adminCredential -ErrorAction SilentlyContinue
+}
+```
+
+### 3. Uygulamayı çalıştır
+
+```sh
+dotnet dev-certs https --trust
+dotnet run --launch-profile https
+```
+
+[Ana sayfayı aç](https://localhost:7277) · [Yönetim panelini aç](https://localhost:7277/Admin/Dashboard) · [Launch profilleri](Properties/launchSettings.json)
+
+Üye olarak denemek için **Hesap oluştur** seçeneğini kullan. `Development` ortamında e-posta doğrulama bağlantısı kayıt onay ekranında görünür. Doğrulamadan sonra giriş yapıp **Evcil Hayvanlarım** sayfasını aç.
+
+<a name="arayuz"></a>
+
+## 🖥️ Arayüz
+
+| Ekran | İncele |
+| --- | --- |
+| Ana sayfa | [Razor View](Views/Home/Index.cshtml) · [Ana sayfada kullanılan illüstrasyon](wwwroot/images/clinic-hero.webp) |
+| Yönetim paneli | [Genel Bakış](Areas/Admin/Views/Dashboard/Index.cshtml) |
+| Evcil hayvan kayıtları | [Liste](Views/Pets/Index.cshtml) · [Kayıt detayı](Views/Pets/Details.cshtml) |
+
+<a name="depo"></a>
+
+## 📁 Depo Yapısı
+
+```text
+VeterinerKlinigi/
+├── Areas/
+│   ├── Admin/             Yönetim paneli ve yönetim ekranları
+│   └── Identity/          Özelleştirilmiş kayıt ve giriş sayfaları
+├── Controllers/           Ana sayfa ve evcil hayvan controller’ları
+├── Data/
+│   └── Migrations/        Identity ve klinik veri şeması
+├── docs/                  README banner’ı
+├── Infrastructure/        Model binding ve gün yardımcıları
+├── Models/                 Klinik, hekim, evcil hayvan ve sağlık varlıkları
+├── Services/               İş kuralları ve DTO’lar
+├── ViewModels/             Üye ekranlarının form modelleri
+├── Views/                  Razor View’ları
+├── wwwroot/                CSS, JavaScript ve grafik varlıkları
+├── Program.cs              Servis kayıtları ve uygulama rotaları
+└── VeterinerKlinigi.csproj  .NET hedefi ve paket bağımlılıkları
+```
+
+[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/VeterinerKlinigi?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/stargazers)
+[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/VeterinerKlinigi?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/VeterinerKlinigi/forks)
+[![Son commit](https://img.shields.io/github/last-commit/aliselman24/VeterinerKlinigi/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/commits/main/)

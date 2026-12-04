@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Veteriner Kliniği</title>
+  <desc id="desc">Lacivert ve turkuaz zemin üzerinde pati simgesi ve BSM 311 Web Programlama başlığı.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="0.7" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0B1930"/>
+      <stop offset=".56" stop-color="#142E4C"/>
+      <stop offset="1" stop-color="#0D5E61"/>
+    </linearGradient>
+    <linearGradient id="medallion" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#A7F3E0"/>
+      <stop offset="1" stop-color="#2DD4BF"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="1200" height="320" rx="24"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#background)"/>
+    <path d="M0 300h1200v20H0z" fill="#102840"/>
+    <path d="M0 302h1200" stroke="#7FE7D5" stroke-opacity=".28"/>
+    <path d="M0 197h42l16-16 18 36 22-48 16 28h504l12-14 18 28 21-42 17 28h514" fill="none" stroke="#8BF0DB" stroke-opacity=".22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="962" cy="153" r="211" fill="none" stroke="#9AF1DE" stroke-opacity=".17"/>
+    <circle cx="962" cy="153" r="161" fill="none" stroke="#9AF1DE" stroke-opacity=".27" stroke-dasharray="2 7"/>
+    <circle cx="962" cy="153" r="122" fill="#0C253B" stroke="#8BF0DB" stroke-opacity=".55" stroke-width="2"/>
+    <circle cx="962" cy="153" r="100" fill="url(#medallion)"/>
+    <g fill="#102A40">
+      <ellipse cx="920" cy="144" rx="11" ry="16" transform="rotate(-28 920 144)"/>
+      <ellipse cx="944" cy="120" rx="12" ry="18" transform="rotate(-13 944 120)"/>
+      <ellipse cx="975" cy="117" rx="12" ry="18" transform="rotate(13 975 117)"/>
+      <ellipse cx="1003" cy="139" rx="11" ry="16" transform="rotate(28 1003 139)"/>
+      <path d="M961 148c-13 0-19 11-27 19-7 7-12 13-12 22 0 11 8 18 19 18 8 0 14-4 21-4s13 4 21 4c11 0 19-7 19-18 0-9-5-15-12-22-8-8-15-19-29-19z"/>
+    </g>
+    <path d="M1091 81h24m-12-12v24M815 222h16m-8-8v16" fill="none" stroke="#B3F7E6" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="769" cy="78" r="4" fill="#81E7D5"/>
+    <circle cx="1111" cy="233" r="5" fill="#81E7D5"/>
+    <path d="M72 78h29" stroke="#5EEAD4" stroke-width="3" stroke-linecap="round"/>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <text x="114" y="84" fill="#A4F4E2" font-size="18" font-weight="700" letter-spacing="2.1">BSM 311 · WEB PROGRAMLAMA</text>
+      <text x="70" y="168" fill="#FFFFFF" font-size="72" font-weight="700">Veteriner Kliniği</text>
+      <text x="74" y="246" fill="#D9F9F2" font-size="25">Klinik yönetimi ve evcil hayvan kayıtları</text>
+    </g>
+  </g>
+</svg>
