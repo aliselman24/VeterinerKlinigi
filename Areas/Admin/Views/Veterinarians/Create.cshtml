@@ -1,0 +1,143 @@
+@model VeterinarianCreateViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Yeni Veteriner Hekim Ekle</h1>
+        <p>Hekim profilini oluşturun; giriş hesabı ve Veteriner rolü otomatik tanımlanır.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
+</div>
+
+<section class="admin-panel-card admin-form-card">
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="ClinicId" class="form-label"></label>
+            <select asp-for="ClinicId" asp-items="Model.ClinicOptions" class="form-select" id="clinic-select"></select>
+            <span asp-validation-for="ClinicId" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" placeholder="Örn: Vet. Hek. Ahmet Yılmaz" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" placeholder="hekim@klinik.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+                <div class="form-text">En az 6 karakter; büyük harf, küçük harf, rakam ve özel karakter (örn. Vet123!).</div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label d-block">Uzmanlık Alanları</label>
+            @if (Model.SpecialtyOptions.Count == 0)
+            {
+                <p class="text-muted small mb-0">
+                    Henüz uzmanlık alanı tanımlanmamış.
+                    <a asp-controller="Specialties" asp-action="Create">Uzmanlık ekleyin</a>.
+                </p>
+            }
+            else
+            {
+                <div class="admin-check-grid">
+                    @foreach (var specialty in Model.SpecialtyOptions)
+                    {
+                        var isChecked = Model.SelectedSpecialtyIds.Contains(specialty.Id);
+                        <label class="admin-check-card">
+                            <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds"
+                                   value="@specialty.Id" checked="@isChecked" />
+                            <span>@specialty.Name</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label d-block">Verebildiği Klinik Hizmetleri</label>
+            @if (Model.AllServiceOptions.Count == 0)
+            {
+                <p class="text-muted small mb-0">
+                    Henüz hizmet tanımlanmamış.
+                    <a asp-controller="Services" asp-action="Create">Hizmet ekleyin</a>.
+                </p>
+            }
+            else
+            {
+                <div class="admin-check-grid" id="clinic-service-grid">
+                    @foreach (var service in Model.AllServiceOptions)
+                    {
+                        var isChecked = Model.SelectedServiceIds.Contains(service.Id);
+                        <label class="admin-check-card" data-clinic-id="@service.ClinicId">
+                            <input class="form-check-input" type="checkbox" name="SelectedServiceIds"
+                                   value="@service.Id" checked="@isChecked" />
+                            <span>
+                                <strong>@service.Name</strong>
+                                <small class="d-block text-muted">
+                                    @service.DurationMinutes dk &bull; @service.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL
+                                </small>
+                            </span>
+                        </label>
+                    }
+                </div>
+                <p class="text-muted small mb-0 d-none" id="no-clinic-services-hint">
+                    Seçili klinik için henüz tanımlı hizmet bulunmuyor.
+                </p>
+            }
+        </div>
+
+        <div class="admin-row-actions">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const clinicSelect = document.getElementById("clinic-select");
+            const grid = document.getElementById("clinic-service-grid");
+            const emptyHint = document.getElementById("no-clinic-services-hint");
+            if (!clinicSelect || !grid) return;
+
+            function syncClinicServices() {
+                const selectedClinicId = clinicSelect.value;
+                let visibleCount = 0;
+
+                grid.querySelectorAll("[data-clinic-id]").forEach(function (card) {
+                    const matches = card.getAttribute("data-clinic-id") === selectedClinicId;
+                    card.classList.toggle("d-none", !matches);
+                    const checkbox = card.querySelector("input[type='checkbox']");
+                    if (!matches && checkbox) {
+                        checkbox.checked = false;
+                    }
+                    if (matches) {
+                        visibleCount++;
+                    }
+                });
+
+                if (emptyHint) {
+                    emptyHint.classList.toggle("d-none", visibleCount > 0);
+                }
+            }
+
+            clinicSelect.addEventListener("change", syncClinicServices);
+            syncClinicServices();
+        })();
+    </script>
+}

@@ -1,0 +1,92 @@
+@model VeterinarianIndexViewModel
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Veteriner Hekimler</h1>
+        <p>Klinik kadrosu, uzmanlık alanları, verebildiği hizmetler ve müsaitlik saatleri.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-clinicId="@Model.SelectedClinicId">Yeni Hekim Ekle</a>
+</div>
+
+<section class="admin-panel-card">
+    <form method="get" class="admin-filter-bar mb-3">
+        <div class="admin-filter-field">
+            <label for="clinicId" class="form-label mb-1">Kliniğe göre filtrele</label>
+            <select id="clinicId" name="clinicId" class="form-select" onchange="this.form.submit()">
+                <option value="">Tüm Klinikler</option>
+                @foreach (var option in Model.ClinicOptions)
+                {
+                    <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+                }
+            </select>
+        </div>
+        @if (Model.SelectedClinicId.HasValue)
+        {
+            <a class="btn btn-outline-secondary align-self-end" asp-action="Index">Filtreyi Temizle</a>
+        }
+    </form>
+
+    @if (Model.Veterinarians.Count == 0)
+    {
+        <div class="admin-empty-state">
+            <p>Seçilen kriterlere uygun veteriner hekim kaydı bulunmuyor.</p>
+            <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-clinicId="@Model.SelectedClinicId">İlk hekimi ekle</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Hekim</th>
+                        <th>Klinik</th>
+                        <th>Uzmanlıklar</th>
+                        <th class="text-center">Hizmet</th>
+                        <th class="text-center">Aktif Müsaitlik</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vet in Model.Veterinarians)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@vet.FullName</strong>
+                                <div class="small text-muted">@vet.Email</div>
+                            </td>
+                            <td>@vet.ClinicName</td>
+                            <td>
+                                @if (vet.Specialties.Count == 0)
+                                {
+                                    <span class="text-muted small">Belirtilmedi</span>
+                                }
+                                else
+                                {
+                                    <div class="admin-tag-list">
+                                        @foreach (var specialty in vet.Specialties)
+                                        {
+                                            <span class="admin-tag">@specialty</span>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                            <td class="text-center">@vet.ServiceCount</td>
+                            <td class="text-center">@vet.UpcomingAvailabilityCount</td>
+                            <td class="text-end">
+                                <div class="admin-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@vet.Id">Detay</a>
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@vet.Id">Düzenle</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@vet.Id">Sil</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

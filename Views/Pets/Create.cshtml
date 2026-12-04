@@ -1,0 +1,64 @@
+@model PetFormViewModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+    var maxDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Yeni Evcil Hayvan Ekle</h1>
+            <p>Evcil hayvanınızın temel kimlik ve kilo bilgilerini kaydedin.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
+    </div>
+
+    <section class="admin-panel-card admin-form-card">
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Örn: Pamuk" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Species" class="form-label"></label>
+                    <input asp-for="Species" class="form-control" placeholder="Örn: Kedi, Köpek, Kuş" />
+                    <span asp-validation-for="Species" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Breed" class="form-label"></label>
+                    <input asp-for="Breed" class="form-control" placeholder="Örn: Tekir, Golden Retriever" />
+                    <span asp-validation-for="Breed" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <label asp-for="BirthDate" class="form-label"></label>
+                    <input asp-for="BirthDate" type="date" max="@maxDate" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="WeightKg" class="form-label"></label>
+                    <input asp-for="WeightKg" type="number" step="0.001" min="0.001"
+                           value="@(Model.WeightKg.HasValue ? Model.WeightKg.Value.ToString("0.###", CultureInfo.InvariantCulture) : string.Empty)"
+                           class="form-control" placeholder="Örn: 4.5" />
+                    <span asp-validation-for="WeightKg" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="admin-row-actions">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

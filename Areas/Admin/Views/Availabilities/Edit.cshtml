@@ -1,0 +1,56 @@
+@model AvailabilityFormViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Düzenle";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Müsaitlik Saatini Düzenle</h1>
+        <p>@Model.VeterinarianName (@Model.ClinicName)</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.VeterinarianId">Hekime Dön</a>
+</div>
+
+<section class="admin-panel-card admin-form-card">
+    @if (Model.ClinicWorkingHours.Count > 0)
+    {
+        <div class="admin-info-strip mb-3">
+            <strong>Klinik Çalışma Saatleri:</strong>
+            @string.Join(" | ", Model.ClinicWorkingHours.Select(h => $"{DayOfWeekHelper.GetTurkishName(h.DayOfWeek)} {h.OpensAt:HH:mm}-{h.ClosesAt:HH:mm}"))
+        </div>
+    }
+
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="VeterinarianId" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="Date" class="form-label"></label>
+            <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+            <span asp-validation-for="Date" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label asp-for="StartsAt" class="form-label"></label>
+                <input asp-for="StartsAt" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                <span asp-validation-for="StartsAt" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="EndsAt" class="form-label"></label>
+                <input asp-for="EndsAt" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                <span asp-validation-for="EndsAt" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="admin-row-actions">
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a class="btn btn-outline-secondary" asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.VeterinarianId">Vazgeç</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

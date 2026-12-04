@@ -1,0 +1,87 @@
+@model PetDetailDto
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>@Model.Name</h1>
+            <p>@Model.Species &bull; @Model.Breed</p>
+        </div>
+        <div class="admin-row-actions">
+            <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="admin-detail-grid">
+        <section class="admin-panel-card">
+            <div class="admin-card-head">
+                <h2>Temel Bilgiler</h2>
+                <span class="admin-pill">@PetAgeFormatter.Format(Model.BirthDate)</span>
+            </div>
+
+            <dl class="admin-metric-list">
+                <div>
+                    <dt>Adı</dt>
+                    <dd><strong>@Model.Name</strong></dd>
+                </div>
+                <div>
+                    <dt>Türü</dt>
+                    <dd>@Model.Species</dd>
+                </div>
+                <div>
+                    <dt>Irkı</dt>
+                    <dd>@Model.Breed</dd>
+                </div>
+                <div>
+                    <dt>Doğum Tarihi</dt>
+                    <dd>@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+                </div>
+                <div>
+                    <dt>Kilo</dt>
+                    <dd><strong>@Model.WeightKg.ToString("0.###", CultureInfo.GetCultureInfo("tr-TR")) kg</strong></dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="admin-panel-card">
+            <div class="admin-card-head">
+                <h2>Sağlık ve Randevu Özeti</h2>
+                <span class="admin-pill">A10–A12</span>
+            </div>
+
+            <dl class="admin-metric-list mb-3">
+                <div>
+                    <dt>Kayıtlı Aşı Sayısı</dt>
+                    <dd><strong>@Model.VaccinationCount</strong></dd>
+                </div>
+                <div>
+                    <dt>Toplam Randevu Sayısı</dt>
+                    <dd><strong>@Model.AppointmentCount</strong></dd>
+                </div>
+            </dl>
+
+            <p class="text-muted small mb-0">
+                Randevu alma (A10) ve aşı/muayene geçmişi (A12) modülleri eklendiğinde bu ekrandan doğrudan erişilecektir.
+            </p>
+        </section>
+    </div>
+</div>

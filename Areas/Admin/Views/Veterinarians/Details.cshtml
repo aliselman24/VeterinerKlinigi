@@ -1,0 +1,129 @@
+@model VeterinarianDetailDto
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>@Model.FullName</h1>
+        <p>@Model.ClinicName &bull; @Model.Email</p>
+    </div>
+    <div class="admin-row-actions">
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+        <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="admin-detail-grid">
+    <section class="admin-panel-card">
+        <div class="admin-card-head">
+            <h2>Uzmanlık Alanları</h2>
+            <span class="admin-pill">@Model.SpecialtyNames.Count</span>
+        </div>
+
+        @if (Model.SpecialtyNames.Count == 0)
+        {
+            <p class="text-muted mb-0">Bu hekime henüz uzmanlık alanı atanmadı.</p>
+        }
+        else
+        {
+            <div class="admin-tag-list">
+                @foreach (var specialty in Model.SpecialtyNames)
+                {
+                    <span class="admin-tag">@specialty</span>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="admin-panel-card">
+        <div class="admin-card-head">
+            <h2>Verebildiği Hizmetler</h2>
+            <span class="admin-pill">@Model.AssignedServices.Count</span>
+        </div>
+
+        @if (Model.AssignedServices.Count == 0)
+        {
+            <p class="text-muted mb-0">Bu hekime henüz klinik hizmeti atanmadı.</p>
+        }
+        else
+        {
+            <dl class="admin-metric-list">
+                @foreach (var service in Model.AssignedServices)
+                {
+                    <div>
+                        <dt>@service.Name (@service.DurationMinutes dk)</dt>
+                        <dd><strong>@service.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL</strong></dd>
+                    </div>
+                }
+            </dl>
+        }
+    </section>
+</div>
+
+<section class="admin-panel-card">
+    <div class="admin-card-head">
+        <h2>Müsaitlik Saatleri</h2>
+        <a class="btn btn-primary btn-sm"
+           asp-controller="Availabilities" asp-action="Create" asp-route-veterinarianId="@Model.Id">
+            Müsaitlik Ekle
+        </a>
+    </div>
+
+    @if (Model.ClinicWorkingHours.Count > 0)
+    {
+        <div class="admin-info-strip mb-3">
+            <strong>Klinik Çalışma Saatleri:</strong>
+            @string.Join(" | ", Model.ClinicWorkingHours.Select(h => $"{DayOfWeekHelper.GetTurkishName(h.DayOfWeek)} {h.OpensAt:HH:mm}-{h.ClosesAt:HH:mm}"))
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning mb-3" role="alert">
+            Bu kliniğin tanımlı çalışma saati yok. Müsaitlik ekleyebilmek için önce
+            <a asp-controller="Clinics" asp-action="Details" asp-route-id="@Model.ClinicId">klinik çalışma saatlerini</a>
+            tanımlayın.
+        </div>
+    }
+
+    @if (Model.Availabilities.Count == 0)
+    {
+        <p class="text-muted mb-0">Bu hekim için henüz müsaitlik kaydı girilmedi.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Gün</th>
+                        <th>Başlangıç</th>
+                        <th>Bitiş</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in Model.Availabilities)
+                    {
+                        <tr>
+                            <td><strong>@slot.Date.ToString("dd.MM.yyyy")</strong></td>
+                            <td>@DayOfWeekHelper.GetTurkishName(slot.Date.DayOfWeek)</td>
+                            <td>@slot.StartsAt.ToString("HH:mm")</td>
+                            <td>@slot.EndsAt.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <div class="admin-row-actions">
+                                    <a class="btn btn-sm btn-outline-secondary"
+                                       asp-controller="Availabilities" asp-action="Edit" asp-route-id="@slot.Id">Düzenle</a>
+                                    <a class="btn btn-sm btn-outline-danger"
+                                       asp-controller="Availabilities" asp-action="Delete" asp-route-id="@slot.Id">Sil</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

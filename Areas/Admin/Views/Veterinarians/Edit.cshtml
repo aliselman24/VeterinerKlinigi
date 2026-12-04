@@ -1,0 +1,94 @@
+@model VeterinarianEditViewModel
+@{
+    ViewData["Title"] = "Veteriner Hekim Düzenle";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Veteriner Hekim Düzenle</h1>
+        <p>@Model.ClinicName &bull; @Model.Email</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Detaya Dön</a>
+</div>
+
+<section class="admin-panel-card admin-form-card">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label class="form-label">Klinik</label>
+                <input type="text" class="form-control" value="@Model.ClinicName" disabled />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label">Giriş E-postası</label>
+                <input type="text" class="form-control" value="@Model.Email" disabled />
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label d-block">Uzmanlık Alanları</label>
+            @if (Model.SpecialtyOptions.Count == 0)
+            {
+                <p class="text-muted small mb-0">Tanımlı uzmanlık alanı bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="admin-check-grid">
+                    @foreach (var specialty in Model.SpecialtyOptions)
+                    {
+                        var isChecked = Model.SelectedSpecialtyIds.Contains(specialty.Id);
+                        <label class="admin-check-card">
+                            <input class="form-check-input" type="checkbox" name="SelectedSpecialtyIds"
+                                   value="@specialty.Id" checked="@isChecked" />
+                            <span>@specialty.Name</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label d-block">Verebildiği Klinik Hizmetleri (@Model.ClinicName)</label>
+            @if (Model.ClinicServiceOptions.Count == 0)
+            {
+                <p class="text-muted small mb-0">Bu klinikte tanımlı hizmet bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="admin-check-grid">
+                    @foreach (var service in Model.ClinicServiceOptions)
+                    {
+                        var isChecked = Model.SelectedServiceIds.Contains(service.Id);
+                        <label class="admin-check-card">
+                            <input class="form-check-input" type="checkbox" name="SelectedServiceIds"
+                                   value="@service.Id" checked="@isChecked" />
+                            <span>
+                                <strong>@service.Name</strong>
+                                <small class="d-block text-muted">
+                                    @service.DurationMinutes dk &bull; @service.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL
+                                </small>
+                            </span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="admin-row-actions">
+            <button type="submit" class="btn btn-primary">Güncelle</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

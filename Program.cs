@@ -22,6 +22,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
+builder.Services.AddScoped<IVeterinarianManagementService, VeterinarianManagementService>();
+builder.Services.AddScoped<IPetManagementService, PetManagementService>();
 
 builder.Services.AddControllersWithViews(options =>
 {

@@ -1,0 +1,48 @@
+@model VeterinarianDetailDto
+@{
+    ViewData["Title"] = "Veteriner Hekim Sil";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Veteriner Hekim Sil</h1>
+        <p>Randevusu bulunmayan hekim silindiğinde Veteriner rolü de hesabından kaldırılır.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Detaya Dön</a>
+</div>
+
+<section class="admin-panel-card admin-form-card">
+    <dl class="admin-metric-list mb-4">
+        <div>
+            <dt>Hekim</dt>
+            <dd><strong>@Model.FullName</strong></dd>
+        </div>
+        <div>
+            <dt>E-posta</dt>
+            <dd>@Model.Email</dd>
+        </div>
+        <div>
+            <dt>Klinik</dt>
+            <dd>@Model.ClinicName</dd>
+        </div>
+        <div>
+            <dt>Atanan Hizmet Sayısı</dt>
+            <dd>@Model.AssignedServices.Count</dd>
+        </div>
+        <div>
+            <dt>Müsaitlik Kaydı</dt>
+            <dd>@Model.Availabilities.Count</dd>
+        </div>
+        <div>
+            <dt>Randevu Sayısı</dt>
+            <dd>@Model.AppointmentCount</dd>
+        </div>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="admin-row-actions">
+            <button type="submit" class="btn btn-danger">Evet, Hekimi Sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</section>

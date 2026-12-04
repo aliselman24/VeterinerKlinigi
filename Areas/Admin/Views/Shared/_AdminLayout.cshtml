@@ -3,6 +3,8 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
     var isClinicSection = string.Equals(currentController, "Clinics", StringComparison.OrdinalIgnoreCase)
         || string.Equals(currentController, "WorkingHours", StringComparison.OrdinalIgnoreCase);
+    var isVeterinarianSection = string.Equals(currentController, "Veterinarians", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(currentController, "Availabilities", StringComparison.OrdinalIgnoreCase);
 }
 
 <div class="admin-shell">
@@ -30,10 +32,10 @@
                asp-area="Admin" asp-controller="Specialties" asp-action="Index">
                 Uzmanlık Alanları
             </a>
-            <span class="admin-nav-link is-upcoming" aria-disabled="true">
+            <a class="admin-nav-link @(isVeterinarianSection ? "is-active" : "")"
+               asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">
                 Veteriner Hekimler
-                <small>A08</small>
-            </span>
+            </a>
             <span class="admin-nav-link is-upcoming" aria-disabled="true">
                 Randevu Onayları
                 <small>A11</small>

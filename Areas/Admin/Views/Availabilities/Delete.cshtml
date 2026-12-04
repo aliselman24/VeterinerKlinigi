@@ -1,0 +1,36 @@
+@model VeterinarianAvailabilityDto
+@{
+    ViewData["Title"] = "Müsaitlik Sil";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Müsaitlik Saatini Sil</h1>
+        <p>@Model.VeterinarianName (@Model.ClinicName) için bu müsaitlik kaydını silmek istediğinizden emin misiniz?</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.VeterinarianId">Hekime Dön</a>
+</div>
+
+<section class="admin-panel-card admin-form-card">
+    <dl class="admin-metric-list mb-4">
+        <div>
+            <dt>Hekim</dt>
+            <dd><strong>@Model.VeterinarianName</strong></dd>
+        </div>
+        <div>
+            <dt>Tarih</dt>
+            <dd>@Model.Date.ToString("dd.MM.yyyy") (@DayOfWeekHelper.GetTurkishName(Model.Date.DayOfWeek))</dd>
+        </div>
+        <div>
+            <dt>Saat Aralığı</dt>
+            <dd>@Model.StartsAt.ToString("HH:mm") - @Model.EndsAt.ToString("HH:mm")</dd>
+        </div>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="admin-row-actions">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a class="btn btn-outline-secondary" asp-controller="Veterinarians" asp-action="Details" asp-route-id="@Model.VeterinarianId">Vazgeç</a>
+        </div>
+    </form>
+</section>

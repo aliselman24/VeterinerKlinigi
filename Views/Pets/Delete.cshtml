@@ -1,0 +1,46 @@
+@model PetDetailDto
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Evcil Hayvan Kaydını Sil</h1>
+            <p>Bu işlem geri alınamaz. Bağlı randevu veya aşı kaydı varsa silme işlemi engellenir.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Detaya Dön</a>
+    </div>
+
+    <section class="admin-panel-card admin-form-card">
+        <dl class="admin-metric-list mb-4">
+            <div>
+                <dt>Adı</dt>
+                <dd><strong>@Model.Name</strong></dd>
+            </div>
+            <div>
+                <dt>Tür / Irk</dt>
+                <dd>@Model.Species &bull; @Model.Breed</dd>
+            </div>
+            <div>
+                <dt>Doğum Tarihi</dt>
+                <dd>@Model.BirthDate.ToString("dd.MM.yyyy") (@PetAgeFormatter.Format(Model.BirthDate))</dd>
+            </div>
+            <div>
+                <dt>Kilo</dt>
+                <dd>@Model.WeightKg.ToString("0.###", CultureInfo.GetCultureInfo("tr-TR")) kg</dd>
+            </div>
+            <div>
+                <dt>Aşı Kaydı / Randevu</dt>
+                <dd>@Model.VaccinationCount aşı &bull; @Model.AppointmentCount randevu</dd>
+            </div>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <div class="admin-row-actions">
+                <button type="submit" class="btn btn-danger">Evet, Kaydı Sil</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+            </div>
+        </form>
+    </section>
+</div>
