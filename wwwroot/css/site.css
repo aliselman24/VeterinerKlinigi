@@ -654,3 +654,72 @@ body {
     flex-direction: column;
     gap: 1.25rem;
 }
+.status-badge {
+    display: inline-block;
+    padding: .22rem .65rem;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.status-pending {
+    color: #854d0e;
+    background: #fef3c7;
+}
+
+.status-approved {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.status-rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.status-completed {
+    color: #1e40af;
+    background: #dbeafe;
+}
+
+.slot-picker-box {
+    padding: .9rem 1rem;
+    border: 1px solid var(--clinic-line);
+    border-radius: .85rem;
+    background: var(--clinic-surface);
+}
+
+.slot-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.slot-chip {
+    padding: .35rem .7rem;
+    border: 1px solid var(--clinic-line);
+    border-radius: .6rem;
+    background: #fff;
+    color: var(--clinic-ink);
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.slot-chip:hover {
+    border-color: var(--clinic-green);
+    color: var(--clinic-green-dark);
+}
+
+.slot-chip.is-selected {
+    border-color: var(--clinic-green);
+    background: var(--clinic-green);
+    color: #fff;
+}
+
+.exam-note-text {
+    margin: 0;
+    white-space: pre-wrap;
+    line-height: 1.65;
+    color: var(--clinic-ink);
+}

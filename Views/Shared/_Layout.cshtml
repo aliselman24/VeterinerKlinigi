@@ -27,13 +27,22 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="moduller">Modüller</a>
-                        </li>
                         @if (User.IsInRole(RoleNames.Member))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Vaccinations" asp-action="Index">Aşı Takvimi</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(RoleNames.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="VetAppointments" asp-action="Index">Hekim Paneli</a>
                             </li>
                         }
                         @if (User.IsInRole(RoleNames.Admin))

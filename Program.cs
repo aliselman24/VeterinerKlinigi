@@ -24,6 +24,8 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
 builder.Services.AddScoped<IVeterinarianManagementService, VeterinarianManagementService>();
 builder.Services.AddScoped<IPetManagementService, PetManagementService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 
 builder.Services.AddControllersWithViews(options =>
 {

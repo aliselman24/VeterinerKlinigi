@@ -1,0 +1,42 @@
+@model VaccinationRecordDto
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Aşı Kaydını Sil</h1>
+            <p>Bu aşı kaydını kalıcı olarak silmek istediğinizden emin misiniz?</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-petId="@Model.PetId">Listeye Dön</a>
+    </div>
+
+    <section class="admin-panel-card admin-form-card">
+        <dl class="admin-metric-list mb-4">
+            <div>
+                <dt>Evcil Hayvan</dt>
+                <dd><strong>@Model.PetName</strong> (@Model.PetSpecies)</dd>
+            </div>
+            <div>
+                <dt>Aşı Adı</dt>
+                <dd><strong>@Model.VaccineName</strong></dd>
+            </div>
+            <div>
+                <dt>Yapıldığı Tarih</dt>
+                <dd>@Model.AdministeredOn.ToString("dd.MM.yyyy")</dd>
+            </div>
+            <div>
+                <dt>Sonraki Doz</dt>
+                <dd>@(Model.NextDoseOn.HasValue ? Model.NextDoseOn.Value.ToString("dd.MM.yyyy") : "Belirtilmedi")</dd>
+            </div>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <div class="admin-row-actions">
+                <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-petId="@Model.PetId">Vazgeç</a>
+            </div>
+        </form>
+    </section>
+</div>

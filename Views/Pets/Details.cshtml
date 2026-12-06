@@ -10,6 +10,7 @@
             <p>@Model.Species &bull; @Model.Breed</p>
         </div>
         <div class="admin-row-actions">
+            <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id">Randevu Al</a>
             <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
             <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
             <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
@@ -65,10 +66,9 @@
         <section class="admin-panel-card">
             <div class="admin-card-head">
                 <h2>Sağlık ve Randevu Özeti</h2>
-                <span class="admin-pill">A10–A12</span>
             </div>
 
-            <dl class="admin-metric-list mb-3">
+            <dl class="admin-metric-list mb-4">
                 <div>
                     <dt>Kayıtlı Aşı Sayısı</dt>
                     <dd><strong>@Model.VaccinationCount</strong></dd>
@@ -79,9 +79,17 @@
                 </div>
             </dl>
 
-            <p class="text-muted small mb-0">
-                Randevu alma (A10) ve aşı/muayene geçmişi (A12) modülleri eklendiğinde bu ekrandan doğrudan erişilecektir.
-            </p>
+            <div class="admin-row-actions">
+                <a class="btn btn-sm btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-petId="@Model.Id">
+                    Yeni Randevu Al
+                </a>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Vaccinations" asp-action="Index" asp-route-petId="@Model.Id">
+                    Aşı Kayıtları
+                </a>
+                <a class="btn btn-sm btn-outline-secondary" asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id">
+                    Aşı Ekle
+                </a>
+            </div>
         </section>
     </div>
 </div>

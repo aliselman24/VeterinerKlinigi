@@ -1,0 +1,64 @@
+@model AppointmentFormViewModel
+@{
+    var vetsJson = JsonSerializer.Serialize(
+        Model.VeterinarianOptions.Select(v => new
+        {
+            id = v.VeterinarianId,
+            fullName = v.FullName,
+            clinicName = v.ClinicName,
+            serviceIds = v.ServiceIds
+        }));
+    var minDate = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+}
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="PetId" class="form-label"></label>
+    <select asp-for="PetId" asp-items="Model.PetOptions" class="form-select"></select>
+    <span asp-validation-for="PetId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ClinicServiceId" class="form-label"></label>
+    <select asp-for="ClinicServiceId" class="form-select" id="appt-service-select">
+        @foreach (var service in Model.ServiceOptions)
+        {
+            <option value="@service.Id" selected="@(service.Id == Model.ClinicServiceId)">
+                @service.ClinicName — @service.Name (@service.DurationMinutes dk • @service.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL)
+            </option>
+        }
+    </select>
+    <span asp-validation-for="ClinicServiceId" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VeterinarianId" class="form-label"></label>
+    <select asp-for="VeterinarianId" class="form-select" id="appt-vet-select" data-initial-vet="@Model.VeterinarianId"></select>
+    <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-sm-6">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" min="@minDate" asp-format="{0:yyyy-MM-dd}" class="form-control" id="appt-date-input" />
+        <span asp-validation-for="Date" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" id="appt-time-input" />
+        <span asp-validation-for="StartTime" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="slot-picker-box mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <strong class="small">Seçili Gün İçin Uygun Saatler</strong>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="refresh-slots-btn">Uygun Saatleri Yenile</button>
+    </div>
+    <div id="available-slots-container" class="slot-chip-list">
+        <span class="text-muted small">Hizmet, hekim ve tarih seçtiğinizde uygun aralıklar burada listelenir.</span>
+    </div>
+</div>
+
+<script id="appt-vets-data" type="application/json">@Html.Raw(vetsJson)</script>

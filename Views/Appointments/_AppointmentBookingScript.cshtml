@@ -1,0 +1,109 @@
+<script>
+    (function () {
+        const dataEl = document.getElementById("appt-vets-data");
+        const serviceSelect = document.getElementById("appt-service-select");
+        const vetSelect = document.getElementById("appt-vet-select");
+        const dateInput = document.getElementById("appt-date-input");
+        const timeInput = document.getElementById("appt-time-input");
+        const slotsBox = document.getElementById("available-slots-container");
+        const refreshBtn = document.getElementById("refresh-slots-btn");
+        const form = serviceSelect ? serviceSelect.closest("form") : null;
+        if (!dataEl || !serviceSelect || !vetSelect || !dateInput || !timeInput || !slotsBox) return;
+
+        const allVets = JSON.parse(dataEl.textContent || "[]");
+        const excludeId = form ? (form.getAttribute("data-exclude-id") || "") : "";
+
+        function populateVets(preferredVetId) {
+            const serviceId = parseInt(serviceSelect.value, 10);
+            const matching = allVets.filter(v => Array.isArray(v.serviceIds) && v.serviceIds.includes(serviceId));
+            vetSelect.innerHTML = "";
+
+            if (matching.length === 0) {
+                const opt = document.createElement("option");
+                opt.value = "0";
+                opt.textContent = "Bu hizmet için tanımlı hekim yok";
+                vetSelect.appendChild(opt);
+                return;
+            }
+
+            matching.forEach(v => {
+                const opt = document.createElement("option");
+                opt.value = String(v.id);
+                opt.textContent = v.fullName;
+                if (preferredVetId && String(v.id) === String(preferredVetId)) {
+                    opt.selected = true;
+                }
+                vetSelect.appendChild(opt);
+            });
+        }
+
+        async function loadSlots() {
+            const serviceId = serviceSelect.value;
+            const vetId = vetSelect.value;
+            const dateVal = dateInput.value;
+
+            if (!serviceId || !vetId || vetId === "0" || !dateVal) {
+                slotsBox.innerHTML = '<span class="text-muted small">Uygun saatleri görmek için hizmet, hekim ve tarih seçin.</span>';
+                return;
+            }
+
+            slotsBox.innerHTML = '<span class="text-muted small">Uygun saatler kontrol ediliyor...</span>';
+            const params = new URLSearchParams({
+                serviceId: serviceId,
+                date: dateVal,
+                veterinarianId: vetId
+            });
+            if (excludeId) {
+                params.set("excludeAppointmentId", excludeId);
+            }
+
+            try {
+                const response = await fetch("/Appointments/AvailableSlots?" + params.toString(), {
+                    headers: { "Accept": "application/json" }
+                });
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const slots = await response.json();
+                if (!Array.isArray(slots) || slots.length === 0) {
+                    slotsBox.innerHTML = '<span class="text-muted small">Seçili gün için uygun aralık bulunamadı.</span>';
+                    return;
+                }
+
+                slotsBox.innerHTML = "";
+                slots.forEach(slot => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "slot-chip";
+                    btn.textContent = slot.startsAt + " - " + slot.endsAt;
+                    if (timeInput.value === slot.startsAt) {
+                        btn.classList.add("is-selected");
+                    }
+                    btn.addEventListener("click", function () {
+                        timeInput.value = slot.startsAt;
+                        slotsBox.querySelectorAll(".slot-chip").forEach(el => el.classList.remove("is-selected"));
+                        btn.classList.add("is-selected");
+                    });
+                    slotsBox.appendChild(btn);
+                });
+            } catch (err) {
+                slotsBox.innerHTML = '<span class="text-danger small">Uygun saatler yüklenirken hata oluştu.</span>';
+            }
+        }
+
+        const initialVet = vetSelect.getAttribute("data-initial-vet");
+        populateVets(initialVet);
+        loadSlots();
+
+        serviceSelect.addEventListener("change", function () {
+            populateVets(vetSelect.value);
+            loadSlots();
+        });
+        vetSelect.addEventListener("change", loadSlots);
+        dateInput.addEventListener("change", loadSlots);
+        if (refreshBtn) {
+            refreshBtn.addEventListener("click", loadSlots);
+        }
+    })();
+</script>

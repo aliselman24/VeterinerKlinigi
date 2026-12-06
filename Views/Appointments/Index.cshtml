@@ -1,0 +1,121 @@
+@model AppointmentListViewModel
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Randevularım</h1>
+            <p>Oluşturduğunuz randevuları, onay durumlarını ve muayene notlarını takip edin.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">Yeni Randevu Al</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <section class="admin-panel-card">
+        <form method="get" class="admin-filter-bar mb-3">
+            <div class="admin-filter-field">
+                <label for="status" class="form-label mb-1">Duruma göre filtrele</label>
+                <select id="status" name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">Tüm Durumlar</option>
+                    @foreach (AppointmentStatus st in Enum.GetValues<AppointmentStatus>())
+                    {
+                        <option value="@st" selected="@(Model.SelectedStatus == st)">
+                            @AppointmentStatusHelper.GetTurkishName(st)
+                        </option>
+                    }
+                </select>
+            </div>
+            @if (Model.SelectedStatus.HasValue)
+            {
+                <a class="btn btn-outline-secondary align-self-end" asp-action="Index">Filtreyi Temizle</a>
+            }
+        </form>
+
+        @if (Model.Appointments.Count == 0)
+        {
+            <div class="admin-empty-state">
+                <p>Gösterilecek randevu kaydı bulunmuyor.</p>
+                <a class="btn btn-primary btn-sm" asp-action="Create">İlk randevunuzu oluşturun</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Evcil Hayvan</th>
+                            <th>Hizmet & Klinik</th>
+                            <th>Hekim</th>
+                            <th>Ücret</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Appointments)
+                        {
+                            var localStart = item.StartsAtUtc.ToLocalTime();
+                            var localEnd = localStart.AddMinutes(item.DurationMinutes);
+                            <tr>
+                                <td>
+                                    <strong>@localStart.ToString("dd.MM.yyyy")</strong>
+                                    <div class="small text-muted">@localStart.ToString("HH:mm") - @localEnd.ToString("HH:mm") (@item.DurationMinutes dk)</div>
+                                </td>
+                                <td>
+                                    <strong>@item.PetName</strong>
+                                    <div class="small text-muted">@item.PetSpecies</div>
+                                </td>
+                                <td>
+                                    @item.ServiceName
+                                    <div class="small text-muted">@item.ClinicName</div>
+                                </td>
+                                <td>@item.VeterinarianName</td>
+                                <td>@item.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL</td>
+                                <td>
+                                    <span class="@AppointmentStatusHelper.GetBadgeCssClass(item.Status)">
+                                        @AppointmentStatusHelper.GetTurkishName(item.Status)
+                                    </span>
+                                    @if (item.HasExaminationNote)
+                                    {
+                                        <div class="small text-muted mt-1">Muayene notu var</div>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="admin-row-actions">
+                                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Detay</a>
+                                        @if (item.Status == AppointmentStatus.Pending)
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>
+                                        }
+                                        @if (item.Status is AppointmentStatus.Pending or AppointmentStatus.Rejected)
+                                        {
+                                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

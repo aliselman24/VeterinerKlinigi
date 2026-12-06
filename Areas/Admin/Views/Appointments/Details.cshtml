@@ -1,0 +1,106 @@
+@model AppointmentDetailDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var localStart = Model.StartsAtUtc.ToLocalTime();
+    var localEnd = localStart.AddMinutes(Model.DurationMinutes);
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>@Model.PetName — @Model.ServiceName</h1>
+        <p>@Model.ClinicName &bull; @Model.VeterinarianName</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Index">Listeye Dön</a>
+</div>
+
+<div class="admin-detail-grid">
+    <section class="admin-panel-card">
+        <div class="admin-card-head">
+            <h2>Randevu Özeti</h2>
+            <span class="@AppointmentStatusHelper.GetBadgeCssClass(Model.Status)">
+                @AppointmentStatusHelper.GetTurkishName(Model.Status)
+            </span>
+        </div>
+
+        <dl class="admin-metric-list mb-4">
+            <div>
+                <dt>Evcil Hayvan</dt>
+                <dd><strong>@Model.PetName</strong> (@Model.PetSpecies / @Model.PetBreed)</dd>
+            </div>
+            <div>
+                <dt>Hayvan Sahibi</dt>
+                <dd>@Model.OwnerEmail</dd>
+            </div>
+            <div>
+                <dt>Klinik</dt>
+                <dd>@Model.ClinicName</dd>
+            </div>
+            <div>
+                <dt>Veteriner Hekim</dt>
+                <dd>@Model.VeterinarianName</dd>
+            </div>
+            <div>
+                <dt>Hizmet & Süre</dt>
+                <dd>@Model.ServiceName (@Model.DurationMinutes dk)</dd>
+            </div>
+            <div>
+                <dt>Ücret</dt>
+                <dd><strong>@Model.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL</strong></dd>
+            </div>
+            <div>
+                <dt>Tarih / Saat</dt>
+                <dd>@localStart.ToString("dd.MM.yyyy HH:mm") - @localEnd.ToString("HH:mm")</dd>
+            </div>
+        </dl>
+
+        <div class="admin-row-actions">
+            @if (Model.Status == AppointmentStatus.Pending)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primary btn-sm">Onayla</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                </form>
+            }
+            else if (Model.Status == AppointmentStatus.Approved)
+            {
+                <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primary btn-sm">Tamamlandı İşaretle</button>
+                </form>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                </form>
+            }
+
+            @if (Model.ExaminationNote is null)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                      onsubmit="return confirm('Bu randevuyu kalıcı olarak silmek istediğinizden emin misiniz?');">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Kaydı Sil</button>
+                </form>
+            }
+        </div>
+    </section>
+
+    <section class="admin-panel-card">
+        <div class="admin-card-head">
+            <h2>Muayene Notu</h2>
+            <span class="admin-pill">@(Model.ExaminationNote is not null ? "Mevcut" : "Yok")</span>
+        </div>
+
+        @if (Model.ExaminationNote is not null)
+        {
+            <p class="exam-note-text">@Model.ExaminationNote.Notes</p>
+            <div class="small text-muted mt-3">
+                Kayıt zamanı: @Model.ExaminationNote.RecordedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Muayene notu yalnızca randevu tamamlandıktan sonra ilgili veteriner hekim tarafından girilir.
+            </p>
+        }
+    </section>
+</div>

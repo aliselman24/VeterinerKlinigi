@@ -18,7 +18,7 @@ public class Appointment
     [Range(1, 1440)]
     public int DurationMinutes { get; set; }
 
-    [Range(typeof(decimal), "0", "99999999.99")]
+    [Range(typeof(decimal), "0", "99999999.99", ParseLimitsInInvariantCulture = true)]
     public decimal Fee { get; set; }
 
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;

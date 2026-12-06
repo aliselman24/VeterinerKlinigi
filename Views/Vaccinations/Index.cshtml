@@ -1,0 +1,115 @@
+@model VaccinationIndexViewModel
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Aşı Takvimi ve Geçmişi</h1>
+            <p>Evcil hayvanların yapılan aşılarını ve bir sonraki doz tarihlerini takip edin.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create" asp-route-petId="@Model.SelectedPetId">Yeni Aşı Kaydı Ekle</a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <section class="admin-panel-card">
+        @if (Model.PetOptions.Count > 0)
+        {
+            <form method="get" class="admin-filter-bar mb-3">
+                <div class="admin-filter-field">
+                    <label for="petId" class="form-label mb-1">Evcil hayvana göre filtrele</label>
+                    <select id="petId" name="petId" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tüm Evcil Hayvanlar</option>
+                        @foreach (var option in Model.PetOptions)
+                        {
+                            <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+                        }
+                    </select>
+                </div>
+                @if (Model.SelectedPetId.HasValue)
+                {
+                    <a class="btn btn-outline-secondary align-self-end" asp-action="Index">Filtreyi Temizle</a>
+                }
+            </form>
+        }
+
+        @if (Model.Records.Count == 0)
+        {
+            <div class="admin-empty-state">
+                <p>Kayıtlı aşı bilgisi bulunmuyor.</p>
+                @if (Model.PetOptions.Count > 0)
+                {
+                    <a class="btn btn-primary btn-sm" asp-action="Create" asp-route-petId="@Model.SelectedPetId">İlk aşı kaydını ekle</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table admin-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Evcil Hayvan</th>
+                            <th>Aşı Adı</th>
+                            <th>Yapıldığı Tarih</th>
+                            <th>Sonraki Doz</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in Model.Records)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@record.PetName</strong>
+                                    <div class="small text-muted">@record.PetSpecies</div>
+                                </td>
+                                <td><strong>@record.VaccineName</strong></td>
+                                <td>@record.AdministeredOn.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (record.NextDoseOn.HasValue)
+                                    {
+                                        <span>@record.NextDoseOn.Value.ToString("dd.MM.yyyy")</span>
+                                        if (record.IsOverdue)
+                                        {
+                                            <span class="status-badge status-rejected ms-1">Gecikmiş</span>
+                                        }
+                                        else if (record.IsUpcoming)
+                                        {
+                                            <span class="status-badge status-pending ms-1">Yaklaşıyor</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Tek doz / Belirtilmedi</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="admin-row-actions">
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@record.Id">Düzenle</a>
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@record.Id">Sil</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

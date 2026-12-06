@@ -36,10 +36,10 @@
                asp-area="Admin" asp-controller="Veterinarians" asp-action="Index">
                 Veteriner Hekimler
             </a>
-            <span class="admin-nav-link is-upcoming" aria-disabled="true">
+            <a class="admin-nav-link @(string.Equals(currentController, "Appointments", StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
+               asp-area="Admin" asp-controller="Appointments" asp-action="Index">
                 Randevu Onayları
-                <small>A11</small>
-            </span>
+            </a>
         </nav>
 
         <div class="admin-sidebar-foot">

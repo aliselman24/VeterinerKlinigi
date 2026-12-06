@@ -1,0 +1,30 @@
+@model AppointmentFormViewModel
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Randevuyu Düzenle</h1>
+            <p>Bekleyen randevunuzun tarih, saat, hizmet veya hekim bilgilerini güncelleyin.</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Detaya Dön</a>
+    </div>
+
+    <section class="admin-panel-card admin-form-card">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post" novalidate data-exclude-id="@Model.Id">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_AppointmentFormBody" model="Model" />
+            <div class="admin-row-actions">
+                <button type="submit" class="btn btn-primary">Randevuyu Güncelle</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <partial name="_AppointmentBookingScript" />
+}

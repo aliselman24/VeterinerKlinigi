@@ -1,0 +1,107 @@
+@model AdminAppointmentIndexViewModel
+@{
+    ViewData["Title"] = "Randevu Onayları";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Randevu Yönetimi ve Onaylar</h1>
+        <p>Tüm kliniklerdeki randevu taleplerini inceleyin, onaylayın veya reddedin.</p>
+    </div>
+</div>
+
+<section class="admin-panel-card">
+    <form method="get" class="admin-filter-bar mb-3">
+        <div class="admin-filter-field">
+            <label for="status" class="form-label mb-1">Durum</label>
+            <select id="status" name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">Tüm Durumlar</option>
+                @foreach (AppointmentStatus st in Enum.GetValues<AppointmentStatus>())
+                {
+                    <option value="@st" selected="@(Model.SelectedStatus == st)">
+                        @AppointmentStatusHelper.GetTurkishName(st)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="admin-filter-field">
+            <label for="clinicId" class="form-label mb-1">Klinik</label>
+            <select id="clinicId" name="clinicId" class="form-select" onchange="this.form.submit()">
+                <option value="">Tüm Klinikler</option>
+                @foreach (var option in Model.ClinicOptions)
+                {
+                    <option value="@option.Value" selected="@option.Selected">@option.Text</option>
+                }
+            </select>
+        </div>
+
+        @if (Model.SelectedStatus.HasValue || Model.SelectedClinicId.HasValue)
+        {
+            <a class="btn btn-outline-secondary align-self-end" asp-action="Index">Filtreleri Temizle</a>
+        }
+    </form>
+
+    @if (Model.Appointments.Count == 0)
+    {
+        <p class="text-muted mb-0">Seçilen kriterlere uygun randevu bulunmuyor.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Hasta & Sahip</th>
+                        <th>Klinik / Hizmet</th>
+                        <th>Hekim</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Appointments)
+                    {
+                        var localStart = item.StartsAtUtc.ToLocalTime();
+                        var localEnd = localStart.AddMinutes(item.DurationMinutes);
+                        <tr>
+                            <td>
+                                <strong>@localStart.ToString("dd.MM.yyyy")</strong>
+                                <div class="small text-muted">@localStart.ToString("HH:mm") - @localEnd.ToString("HH:mm")</div>
+                            </td>
+                            <td>
+                                <strong>@item.PetName</strong> (@item.PetSpecies)
+                                <div class="small text-muted">@item.OwnerEmail</div>
+                            </td>
+                            <td>
+                                @item.ServiceName
+                                <div class="small text-muted">@item.ClinicName &bull; @item.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL</div>
+                            </td>
+                            <td>@item.VeterinarianName</td>
+                            <td>
+                                <span class="@AppointmentStatusHelper.GetBadgeCssClass(item.Status)">
+                                    @AppointmentStatusHelper.GetTurkishName(item.Status)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="admin-row-actions">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@item.Id">Detay</a>
+                                    @if (item.Status == AppointmentStatus.Pending)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-primary">Onayla</button>
+                                        </form>
+                                        <form asp-action="Reject" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

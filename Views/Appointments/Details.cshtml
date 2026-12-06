@@ -1,0 +1,104 @@
+@model AppointmentDetailDto
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var localStart = Model.StartsAtUtc.ToLocalTime();
+    var localEnd = localStart.AddMinutes(Model.DurationMinutes);
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>@Model.ServiceName</h1>
+            <p>@Model.ClinicName &bull; @localStart.ToString("dd.MM.yyyy HH:mm") - @localEnd.ToString("HH:mm")</p>
+        </div>
+        <div class="admin-row-actions">
+            @if (Model.Status == AppointmentStatus.Pending)
+            {
+                <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+            }
+            @if (Model.Status is AppointmentStatus.Pending or AppointmentStatus.Rejected)
+            {
+                <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+            }
+            <a class="btn btn-outline-primary" asp-action="Index">Randevularım</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage && !string.IsNullOrWhiteSpace(successMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage && !string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="admin-detail-grid">
+        <section class="admin-panel-card">
+            <div class="admin-card-head">
+                <h2>Randevu Bilgileri</h2>
+                <span class="@AppointmentStatusHelper.GetBadgeCssClass(Model.Status)">
+                    @AppointmentStatusHelper.GetTurkishName(Model.Status)
+                </span>
+            </div>
+
+            <dl class="admin-metric-list">
+                <div>
+                    <dt>Evcil Hayvan</dt>
+                    <dd><strong>@Model.PetName</strong> (@Model.PetSpecies / @Model.PetBreed)</dd>
+                </div>
+                <div>
+                    <dt>Klinik</dt>
+                    <dd>@Model.ClinicName</dd>
+                </div>
+                <div>
+                    <dt>Veteriner Hekim</dt>
+                    <dd>@Model.VeterinarianName</dd>
+                </div>
+                <div>
+                    <dt>Hizmet & Süre</dt>
+                    <dd>@Model.ServiceName (@Model.DurationMinutes dk)</dd>
+                </div>
+                <div>
+                    <dt>Ücret</dt>
+                    <dd><strong>@Model.Fee.ToString("N2", CultureInfo.GetCultureInfo("tr-TR")) TL</strong></dd>
+                </div>
+                <div>
+                    <dt>Tarih / Saat</dt>
+                    <dd>@localStart.ToString("dd.MM.yyyy") (@DayOfWeekHelper.GetTurkishName(localStart.DayOfWeek)) @localStart.ToString("HH:mm") - @localEnd.ToString("HH:mm")</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="admin-panel-card">
+            <div class="admin-card-head">
+                <h2>Hekim Muayene Notu</h2>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Vaccinations" asp-action="Index" asp-route-petId="@Model.PetId">
+                    Aşı Geçmişi
+                </a>
+            </div>
+
+            @if (Model.ExaminationNote is not null)
+            {
+                <p class="exam-note-text">@Model.ExaminationNote.Notes</p>
+                <div class="small text-muted mt-3">
+                    Kayıt zamanı: @Model.ExaminationNote.RecordedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                </div>
+            }
+            else if (Model.Status == AppointmentStatus.Completed)
+            {
+                <p class="text-muted mb-0">Randevu tamamlandı; veteriner hekim henüz muayene notu eklemedi.</p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">Muayene notu, randevu tamamlandığında veteriner hekim tarafından girilir.</p>
+            }
+        </section>
+    </div>
+</div>

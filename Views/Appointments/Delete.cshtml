@@ -1,0 +1,48 @@
+@model AppointmentDetailDto
+@{
+    ViewData["Title"] = "Randevu Sil";
+    var localStart = Model.StartsAtUtc.ToLocalTime();
+    var localEnd = localStart.AddMinutes(Model.DurationMinutes);
+}
+
+<div class="member-page">
+    <div class="admin-page-head">
+        <div>
+            <h1>Randevuyu Sil</h1>
+            <p>Bu randevu kaydını iptal edip silmek istediğinizden emin misiniz?</p>
+        </div>
+        <a class="btn btn-outline-primary" asp-action="Details" asp-route-id="@Model.Id">Detaya Dön</a>
+    </div>
+
+    <section class="admin-panel-card admin-form-card">
+        <dl class="admin-metric-list mb-4">
+            <div>
+                <dt>Evcil Hayvan</dt>
+                <dd><strong>@Model.PetName</strong></dd>
+            </div>
+            <div>
+                <dt>Klinik / Hizmet</dt>
+                <dd>@Model.ClinicName — @Model.ServiceName (@Model.DurationMinutes dk)</dd>
+            </div>
+            <div>
+                <dt>Hekim</dt>
+                <dd>@Model.VeterinarianName</dd>
+            </div>
+            <div>
+                <dt>Tarih / Saat</dt>
+                <dd>@localStart.ToString("dd.MM.yyyy HH:mm") - @localEnd.ToString("HH:mm")</dd>
+            </div>
+            <div>
+                <dt>Durum</dt>
+                <dd>@AppointmentStatusHelper.GetTurkishName(Model.Status)</dd>
+            </div>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            <div class="admin-row-actions">
+                <button type="submit" class="btn btn-danger">Evet, Randevuyu Sil</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+            </div>
+        </form>
+    </section>
+</div>
