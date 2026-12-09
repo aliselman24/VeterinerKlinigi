@@ -12,6 +12,7 @@
   <img src="https://img.shields.io/badge/EF_Core-10-512BD4?style=flat-square" alt="Entity Framework Core 10" />
   <img src="https://img.shields.io/badge/SQLite-Database-0F766E?style=flat-square&amp;logo=sqlite&amp;logoColor=white" alt="SQLite" />
   <img src="https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=flat-square&amp;logo=bootstrap&amp;logoColor=white" alt="Bootstrap 5.3.3" />
+  <img src="https://img.shields.io/badge/Lisans-MIT-0F766E?style=flat-square" alt="MIT Lisansı" />
 </p>
 
 <p align="center">
@@ -215,8 +216,8 @@ erDiagram
 ### 1. Depoyu al ve veritabanını oluştur
 
 ```sh
-git clone https://github.com/aliselman24/VeterinerKlinigi.git
-cd VeterinerKlinigi
+git clone https://github.com/aliselman24/veterinary-clinic-management.git
+cd veterinary-clinic-management
 dotnet restore
 dotnet tool install --global dotnet-ef --version 10.0.11
 dotnet ef database update
@@ -265,7 +266,7 @@ dotnet run --launch-profile https
 ## 📁 Depo Yapısı
 
 ```text
-VeterinerKlinigi/
+veterinary-clinic-management/
 ├── Areas/
 │   ├── Admin/             Yönetim paneli ve yönetim ekranları
 │   └── Identity/          Özelleştirilmiş kayıt ve giriş sayfaları
@@ -283,6 +284,10 @@ VeterinerKlinigi/
 └── VeterinerKlinigi.csproj  .NET hedefi ve paket bağımlılıkları
 ```
 
-[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/VeterinerKlinigi?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/stargazers)
-[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/VeterinerKlinigi?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/VeterinerKlinigi/forks)
-[![Son commit](https://img.shields.io/github/last-commit/aliselman24/VeterinerKlinigi/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/commits/main/)
+## 📄 Lisans
+
+Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+
+[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/veterinary-clinic-management?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/stargazers)
+[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/veterinary-clinic-management?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/veterinary-clinic-management/forks)
+[![Son commit](https://img.shields.io/github/last-commit/aliselman24/veterinary-clinic-management/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/commits/main/)
