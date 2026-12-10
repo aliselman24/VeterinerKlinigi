@@ -10,7 +10,7 @@
 <body>
     <a class="visually-hidden-focusable skip-link" href="#icerik">İçeriğe geç</a>
     <header class="site-header">
-        <nav class="navbar navbar-expand-md" aria-label="Ana menü">
+        <nav class="navbar navbar-expand-lg" aria-label="Ana menü">
             <div class="container site-container">
                 <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     <span class="site-brand-mark" aria-hidden="true"></span>
@@ -23,7 +23,7 @@
                 </button>
 
                 <div class="navbar-collapse collapse" id="ana-menu">
-                    <ul class="navbar-nav mx-md-auto">
+                    <ul class="navbar-nav mx-lg-auto">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                         </li>
@@ -37,6 +37,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-area="" asp-controller="Vaccinations" asp-action="Index">Aşı Takvimi</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Integration" asp-action="Index">MCP Erişimi</a>
                             </li>
                         }
                         @if (User.IsInRole(RoleNames.Veterinarian))

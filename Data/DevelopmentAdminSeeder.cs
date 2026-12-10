@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using VeterinerKlinigi.Models;
 
@@ -16,12 +16,9 @@ internal static class DevelopmentAdminSeeder
             return;
         }
 
-        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) ||
-            !new EmailAddressAttribute().IsValid(email) ||
-            !(email.EndsWith("@sakarya.edu.tr", StringComparison.OrdinalIgnoreCase) ||
-              email.EndsWith("@ogr.sakarya.edu.tr", StringComparison.OrdinalIgnoreCase)))
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
         {
-            throw new InvalidOperationException("DemoAdmin için Sakarya Üniversitesi e-postası ve parola gereklidir.");
+            throw new InvalidOperationException("DemoAdmin için e-posta ve parola birlikte gereklidir.");
         }
 
         await using var scope = app.Services.CreateAsyncScope();
@@ -38,6 +35,12 @@ internal static class DevelopmentAdminSeeder
             }
 
             return;
+        }
+
+        if (!Regex.IsMatch(email, @"\A[a-z]?[0-9]+@sakarya\.edu\.tr\z",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+        {
+            throw new InvalidOperationException("Yeni DemoAdmin için öğrenci numarası@sakarya.edu.tr biçiminde e-posta gereklidir.");
         }
 
         var admin = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };

@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "MCP Erişimi";
+}
+
+<section class="member-page admin-panel-card">
+    <h1>MCP Erişimi</h1>
+    <p>Yerel MCP istemcisine bağlanmak için 20 dakika geçerli bir erişim token’ı oluşturun.</p>
+    <p>Yanıttaki accessToken değerini istemcinin Authorization başlığına Bearer önekiyle ekleyin. Token’ı paylaşmayın.</p>
+    <form asp-action="Token" method="post">
+        <button type="submit" class="btn btn-primary">Erişim Token’ı Oluştur</button>
+    </form>
+</section>

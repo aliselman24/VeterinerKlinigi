@@ -348,6 +348,7 @@ public sealed class AppointmentService(
             return ServiceResult<int>.Fail(ServiceErrorType.Forbidden, "Kullanıcı oturumu doğrulanamadı.");
         }
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         var validation = await ValidateBookingRequestAsync(ownerId, request, excludeAppointmentId: null, cancellationToken);
         if (!validation.Succeeded)
         {
@@ -370,6 +371,7 @@ public sealed class AppointmentService(
         {
             _dbContext.Appointments.Add(entity);
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return ServiceResult<int>.Ok(entity.Id);
         }
         catch (DbUpdateException exception)
@@ -390,6 +392,7 @@ public sealed class AppointmentService(
             return ServiceResult.Fail(ServiceErrorType.Forbidden, "Kullanıcı oturumu doğrulanamadı.");
         }
 
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         var entity = await _dbContext.Appointments
             .Include(a => a.Pet)
             .FirstOrDefaultAsync(a => a.Id == appointmentId, cancellationToken);
@@ -428,6 +431,7 @@ public sealed class AppointmentService(
         try
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             return ServiceResult.Ok();
         }
         catch (DbUpdateException exception)

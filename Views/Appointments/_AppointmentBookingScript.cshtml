@@ -12,6 +12,7 @@
 
         const allVets = JSON.parse(dataEl.textContent || "[]");
         const excludeId = form ? (form.getAttribute("data-exclude-id") || "") : "";
+        let pendingRequest;
 
         function populateVets(preferredVetId) {
             const serviceId = parseInt(serviceSelect.value, 10);
@@ -38,6 +39,7 @@
         }
 
         async function loadSlots() {
+            pendingRequest?.abort();
             const serviceId = serviceSelect.value;
             const vetId = vetSelect.value;
             const dateVal = dateInput.value;
@@ -58,14 +60,18 @@
             }
 
             try {
-                const response = await fetch("/Appointments/AvailableSlots?" + params.toString(), {
-                    headers: { "Accept": "application/json" }
+                const request = new AbortController();
+                pendingRequest = request;
+                const response = await fetch("@Url.Action("AvailableSlots", "MemberApi")?" + params.toString(), {
+                    headers: { "Accept": "application/json" },
+                    signal: request.signal
                 });
                 if (!response.ok) {
                     throw new Error("HTTP " + response.status);
                 }
 
                 const slots = await response.json();
+                if (request.signal.aborted) return;
                 if (!Array.isArray(slots) || slots.length === 0) {
                     slotsBox.innerHTML = '<span class="text-muted small">Seçili gün için uygun aralık bulunamadı.</span>';
                     return;
@@ -76,18 +82,20 @@
                     const btn = document.createElement("button");
                     btn.type = "button";
                     btn.className = "slot-chip";
-                    btn.textContent = slot.startsAt + " - " + slot.endsAt;
-                    if (timeInput.value === slot.startsAt) {
+                    const start = slot.startsAt.slice(0, 5);
+                    btn.textContent = start + " - " + slot.endsAt.slice(0, 5);
+                    if (timeInput.value === start) {
                         btn.classList.add("is-selected");
                     }
                     btn.addEventListener("click", function () {
-                        timeInput.value = slot.startsAt;
+                        timeInput.value = start;
                         slotsBox.querySelectorAll(".slot-chip").forEach(el => el.classList.remove("is-selected"));
                         btn.classList.add("is-selected");
                     });
                     slotsBox.appendChild(btn);
                 });
             } catch (err) {
+                if (err.name === "AbortError") return;
                 slotsBox.innerHTML = '<span class="text-danger small">Uygun saatler yüklenirken hata oluştu.</span>';
             }
         }

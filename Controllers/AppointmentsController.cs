@@ -265,33 +265,8 @@ public sealed class AppointmentsController(IAppointmentService appointmentServic
     }
 
     [HttpGet]
-    public async Task<IActionResult> AvailableSlots(
-        int serviceId,
-        DateOnly date,
-        int? veterinarianId,
-        int? excludeAppointmentId,
-        CancellationToken cancellationToken)
-    {
-        if (serviceId <= 0)
-        {
-            return Ok(Array.Empty<object>());
-        }
-
-        var slots = await _appointmentService.GetAvailableSlotsAsync(
-            serviceId,
-            date,
-            veterinarianId,
-            excludeAppointmentId,
-            cancellationToken);
-
-        return Ok(slots.Select(slot => new
-        {
-            slot.VeterinarianId,
-            slot.VeterinarianName,
-            startsAt = slot.StartsAt.ToString("HH:mm"),
-            endsAt = slot.EndsAt.ToString("HH:mm")
-        }));
-    }
+    public IActionResult AvailableSlots(int serviceId, DateOnly date, int? veterinarianId, int? excludeAppointmentId) =>
+        RedirectToAction("AvailableSlots", "MemberApi", new { serviceId, date = date.ToString("yyyy-MM-dd"), veterinarianId, excludeAppointmentId });
 
     private static void ApplyBookingOptions(AppointmentFormViewModel model, AppointmentBookingOptionsDto options)
     {

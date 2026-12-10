@@ -4,6 +4,12 @@
 
 <h1 align="center">Veteriner Kliniği Yönetim Sistemi</h1>
 
+**Öğrenci** · Ali Selman Erkan · Öğrenci numarası ve ders grubu teyit bekliyor
+
+**Ders** · BSM 311 Web Programlama
+
+**GitHub** · [aliselman24/VeterinerKlinigi](https://github.com/aliselman24/VeterinerKlinigi)
+
 <p align="center">Klinik operasyonları ve evcil hayvan kayıtları için geliştirilen Türkçe ASP.NET Core MVC uygulaması.</p>
 
 <p align="center">
@@ -48,10 +54,7 @@ BSM 311 Web Programlama dersi kapsamında geliştirilen bu projede yönetici, kl
 | `Veteriner` | Yönetici tarafından oluşturulan hekim profiline bağlı giriş hesabı |
 | `Üye` | Kendi evcil hayvan kayıtları ve bu kayıtların aşı/randevu sayaçları |
 
-### 🗺️ Yol haritası
-
-- **Veri modelinde ve sayaçlarda yer alan modüller** — Randevu oluşturma ve onaylama ekranları ile aşı ve muayene geçmişi ekranları planlanıyor.
-- **Planlanan entegrasyonlar** — REST API ve Model Context Protocol (MCP).
+Üye randevu talebi oluşturabilir ve bekleyen randevularını düzenleyebilir veya silebilir. Admin ve ilgili hekim onay/red işlemlerini yapabilir. Hekim tamamlanan randevuya muayene notu ekleyebilir ve yetkili olduğu hayvanların aşı kayıtlarını yönetebilir.
 
 <a name="mimari"></a>
 
@@ -211,15 +214,15 @@ erDiagram
 
 ## 🚀 Kurulum
 
-**Gereksinimler** · Git ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). EF Core migration’ları SQLite dosyasını oluşturur.
+**Gereksinimler** · Git ve [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). ASP.NET Core çalışma zamanı en az 10.0.16 olmalıdır. EF Core migration’ları SQLite dosyasını oluşturur.
 
 ### 1. Depoyu al ve veritabanını oluştur
 
 ```sh
-git clone https://github.com/aliselman24/veterinary-clinic-management.git
-cd veterinary-clinic-management
+git clone https://github.com/aliselman24/VeterinerKlinigi.git
+cd VeterinerKlinigi
 dotnet restore
-dotnet tool install --global dotnet-ef --version 10.0.11
+dotnet tool install --global dotnet-ef --version 10.0.16
 dotnet ef database update
 ```
 
@@ -227,10 +230,10 @@ Makinede `dotnet-ef` 10.0.x zaten kuruluysa kurulum satırını atla. Varsayıla
 
 ### 2. İsteğe bağlı · Yerel Admin hesabı
 
-Yönetim panelini denemek için aşağıdaki komutları PowerShell’de proje kökünde çalıştır. Seeder, `Development` ortamında Sakarya Üniversitesi uzantılı (`@sakarya.edu.tr` veya `@ogr.sakarya.edu.tr`) bir adres ve yerel bir parola ister. Değerler User Secrets ile proje dosyalarının dışında tutulur. [Admin seeder](Data/DevelopmentAdminSeeder.cs) · [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+Yönetim panelini denemek için aşağıdaki komutları PowerShell’de proje kökünde çalıştır. Yeni demo Admin adresi `ogrencinumarasi@sakarya.edu.tr` biçiminde olmalıdır. Ders demosu için şartnamede belirtilen parolayı gir. Seeder `Development` ortamında çalışır ve daha önce oluşturulan Admin hesaplarını korur. [Admin seeder](Data/DevelopmentAdminSeeder.cs) · [User Secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
 
 ```powershell
-dotnet user-secrets set 'DemoAdmin:Email' (Read-Host 'Üniversite e-posta adresi')
+dotnet user-secrets set 'DemoAdmin:Email' (Read-Host 'Öğrenci numarası@sakarya.edu.tr')
 $adminPassword = Read-Host 'Yerel admin parolası' -AsSecureString
 try {
     $adminCredential = [System.Net.NetworkCredential]::new('', $adminPassword)
@@ -251,6 +254,47 @@ dotnet run --launch-profile https
 
 Üye olarak denemek için **Hesap oluştur** seçeneğini kullan. `Development` ortamında e-posta doğrulama bağlantısı kayıt onay ekranında görünür. Doğrulamadan sonra giriş yapıp **Evcil Hayvanlarım** sayfasını aç.
 
+## REST API
+
+| Üye ucu | İşlev |
+| --- | --- |
+| `GET /api/member/available-slots?serviceId=1&date=2026-12-11&veterinarianId=1` | Hizmet, tarih ve isteğe bağlı hekim filtreleriyle uygun saatleri döndürür. Randevu formu bu ucu çağırır. |
+| `GET /api/member/pets/1/vaccinations` | Üyenin kendi evcil hayvanının aşı DTO listesini döndürür. |
+
+İstekler üye oturumuyla yapılır. Başarılı liste `200`, geçersiz parametre `400`, anonim istek `401`, yanlış rol `403` ve erişilemeyen kayıt `404` döndürür. Örnek uygun saat yanıtı:
+
+```json
+[
+  {
+    "veterinarianId": 1,
+    "veterinarianName": "Demo Hekim",
+    "clinicId": 1,
+    "clinicName": "Demo Klinik",
+    "date": "2026-12-11",
+    "startsAt": "09:00:00",
+    "endsAt": "09:30:00"
+  }
+]
+```
+
+## MCP
+
+| Araç | Argümanlar | İşlev |
+| --- | --- | --- |
+| `uygun_saatler` | `hizmetId, tarih` | O günün rezervasyona açık saatlerini listeler. |
+| `asi_takvimi` | `hayvanAdi` | Üyenin kendi hayvanının geçmiş aşılarını ve yaklaşan dozlarını listeler. |
+| `randevu_olustur` | `hayvanId, hekimId, hizmetId, tarih, saat` | Üyenin kendi hayvanı için bekleyen randevu kaydeder. |
+
+Üye olarak giriş yap ve **MCP Erişimi** ekranından bir token oluştur. MCP Inspector’da **Streamable HTTP**, `https://localhost:7277/mcp` ve `Authorization: Bearer <accessToken>` başlığı ile bağlan. Token 20 dakika geçerlidir. Tarih biçimi `yyyy-MM-dd`, saat biçimi `HH:mm`. MVC, API ve MCP aynı servisleri kullanır.
+
+![MCP Inspector CLI ile gerçek asi_takvimi çağrısının kayıtlı çıktısı](docs/evidence/mcp-inspector-cli.png)
+
+## Test
+
+[Uçtan uca test](docs/smoke.py), ayrılmış bir SQLite veritabanında test kayıtları oluşturur. Windows PowerShell’de boş bir veritabanına bağlantıyı ve demo Admin ortam değişkenlerini ayarla, migration’ları uygula ve uygulamayı Development modunda başlat. Aynı demo Admin değişkenleriyle `python docs/smoke.py http://127.0.0.1:5294` komutunu çalıştır.
+
+10 Aralık 2026 doğrulamasında üç migration boş bir SQLite veritabanına uygulandı. Windows x64 bağımsız .NET 10.0.16 yayınıyla üç rol, altı temel varlıkta CRUD, süre çakışması, eşzamanlı rezervasyon, onay/red, muayene notu, kayıt sahipliği, REST durum kodları ve üç MCP aracı test edildi. Edge’de randevu formu 360, 390, 768 ve 1280 px genişliklerde kontrol edildi.
+
 <a name="arayuz"></a>
 
 ## 🖥️ Arayüz
@@ -261,12 +305,16 @@ dotnet run --launch-profile https
 | Yönetim paneli | [Genel Bakış](Areas/Admin/Views/Dashboard/Index.cshtml) |
 | Evcil hayvan kayıtları | [Liste](Views/Pets/Index.cshtml) · [Kayıt detayı](Views/Pets/Details.cshtml) |
 
+![Demo kayıtlarıyla Admin paneli](docs/evidence/admin.png)
+
+![390 px genişlikte randevu formu ve REST API’den gelen uygun saatler](docs/evidence/randevu-mobil.png)
+
 <a name="depo"></a>
 
 ## 📁 Depo Yapısı
 
 ```text
-veterinary-clinic-management/
+VeterinerKlinigi/
 ├── Areas/
 │   ├── Admin/             Yönetim paneli ve yönetim ekranları
 │   └── Identity/          Özelleştirilmiş kayıt ve giriş sayfaları
@@ -288,6 +336,6 @@ veterinary-clinic-management/
 
 Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
 
-[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/veterinary-clinic-management?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/stargazers)
-[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/veterinary-clinic-management?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/veterinary-clinic-management/forks)
-[![Son commit](https://img.shields.io/github/last-commit/aliselman24/veterinary-clinic-management/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/commits/main/)
+[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/VeterinerKlinigi?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/stargazers)
+[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/VeterinerKlinigi?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/VeterinerKlinigi/forks)
+[![Son commit](https://img.shields.io/github/last-commit/aliselman24/VeterinerKlinigi/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/commits/main/)

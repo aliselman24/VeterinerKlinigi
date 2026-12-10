@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinigi.Data;
 using VeterinerKlinigi.Infrastructure;
+using VeterinerKlinigi.Models;
 using VeterinerKlinigi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,15 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.AddAuthentication().AddBearerToken(IntegrationAuthentication.Scheme, options =>
+    options.BearerTokenExpiration = TimeSpan.FromMinutes(20));
+builder.Services.AddAuthorizationBuilder().AddPolicy(IntegrationAuthentication.MemberPolicy, policy =>
+    policy.AddAuthenticationSchemes(IntegrationAuthentication.Scheme)
+        .RequireAuthenticatedUser()
+        .RequireRole(RoleNames.Member));
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer().WithHttpTransport().WithTools<MemberMcpTools>();
 
 builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IClinicManagementService, ClinicManagementService>();
@@ -53,6 +63,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapMcp("/mcp").RequireAuthorization(IntegrationAuthentication.MemberPolicy);
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "areas",
