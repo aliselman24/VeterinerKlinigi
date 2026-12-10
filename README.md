@@ -8,7 +8,7 @@
 
 **Ders** · BSM 311 Web Programlama
 
-**GitHub** · [aliselman24/VeterinerKlinigi](https://github.com/aliselman24/VeterinerKlinigi)
+**GitHub** · [aliselman24/veterinary-clinic-management](https://github.com/aliselman24/veterinary-clinic-management)
 
 <p align="center">Klinik operasyonları ve evcil hayvan kayıtları için geliştirilen Türkçe ASP.NET Core MVC uygulaması.</p>
 
@@ -219,7 +219,7 @@ erDiagram
 ### 1. Depoyu al ve veritabanını oluştur
 
 ```sh
-git clone https://github.com/aliselman24/VeterinerKlinigi.git
+git clone https://github.com/aliselman24/veterinary-clinic-management.git VeterinerKlinigi
 cd VeterinerKlinigi
 dotnet restore
 dotnet tool install --global dotnet-ef --version 10.0.16
@@ -336,6 +336,6 @@ VeterinerKlinigi/
 
 Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
 
-[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/VeterinerKlinigi?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/stargazers)
-[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/VeterinerKlinigi?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/VeterinerKlinigi/forks)
-[![Son commit](https://img.shields.io/github/last-commit/aliselman24/VeterinerKlinigi/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/VeterinerKlinigi/commits/main/)
+[![Yıldızlar](https://img.shields.io/github/stars/aliselman24/veterinary-clinic-management?style=flat-square&label=Y%C4%B1ld%C4%B1z&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/stargazers)
+[![Fork sayısı](https://img.shields.io/github/forks/aliselman24/veterinary-clinic-management?style=flat-square&label=Fork&color=17365D)](https://github.com/aliselman24/veterinary-clinic-management/forks)
+[![Son commit](https://img.shields.io/github/last-commit/aliselman24/veterinary-clinic-management/main?style=flat-square&label=Son%20commit&color=0F766E)](https://github.com/aliselman24/veterinary-clinic-management/commits/main/)
