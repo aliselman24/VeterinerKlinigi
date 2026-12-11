@@ -293,6 +293,8 @@ dotnet run --launch-profile https
 
 [Uçtan uca test](docs/smoke.py), ayrılmış bir SQLite veritabanında test kayıtları oluşturur. Windows PowerShell’de boş bir veritabanına bağlantıyı ve demo Admin ortam değişkenlerini ayarla, migration’ları uygula ve uygulamayı Development modunda başlat. Aynı demo Admin değişkenleriyle `python docs/smoke.py http://127.0.0.1:5294` komutunu çalıştır.
 
+[GitHub Actions: Build and smoke tests](https://github.com/aliselman24/veterinary-clinic-management/actions/workflows/smoke.yml) her main push ve pull request için Release derlemesi, geçici SQLite migration'ları ve uçtan uca testleri çalıştırır. CI yalnızca yerel test hesabı ve çalışma zamanında üretilen parola kullanır; gerçek veritabanını veya kişisel kimlik bilgilerini kullanmaz. Son çalışma sonucu Actions ekranından doğrulanır.
+
 10 Aralık 2026 doğrulamasında üç migration boş bir SQLite veritabanına uygulandı. Windows x64 bağımsız .NET 10.0.16 yayınıyla üç rol, altı temel varlıkta CRUD, süre çakışması, eşzamanlı rezervasyon, onay/red, muayene notu, kayıt sahipliği, REST durum kodları ve üç MCP aracı test edildi. Edge’de randevu formu 360, 390, 768 ve 1280 px genişliklerde kontrol edildi.
 
 <a name="arayuz"></a>

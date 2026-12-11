@@ -1,0 +1,78 @@
+name: Build and smoke tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://127.0.0.1:5294
+      LANG: C.UTF-8
+      TZ: Etc/UTC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore and build
+        run: |
+          dotnet restore VeterinerKlinigi.csproj
+          dotnet build VeterinerKlinigi.csproj --configuration Release --no-restore
+      - name: Migrate isolated SQLite database and run smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ConnectionStrings__DefaultConnection="Data Source=$RUNNER_TEMP/vet-smoke.db;Cache=Shared"
+          export DemoAdmin__Email='000000000@sakarya.edu.tr'
+          DemoAdmin__Password="$(python3 -c 'import secrets; print("Smoke-" + secrets.token_hex(24) + "!9")')"
+          export DemoAdmin__Password
+          echo "::add-mask::$DemoAdmin__Password"
+          dotnet tool install dotnet-ef --tool-path "$RUNNER_TEMP/vet-tools" --version 10.0.16
+          "$RUNNER_TEMP/vet-tools/dotnet-ef" database update --project VeterinerKlinigi.csproj --configuration Release --no-build
+          dotnet publish VeterinerKlinigi.csproj --configuration Release --no-build --no-restore --output "$RUNNER_TEMP/vet-publish"
+          log="$RUNNER_TEMP/vet-smoke.log"
+          (
+            cd "$RUNNER_TEMP/vet-publish"
+            exec dotnet VeterinerKlinigi.dll
+          ) >"$log" 2>&1 &
+          app_pid=$!
+          cleanup() {
+            status=$?
+            trap - EXIT
+            kill "$app_pid" 2>/dev/null || true
+            wait "$app_pid" 2>/dev/null || true
+            if [ "$status" -ne 0 ]; then
+              tail -n 100 "$log" || true
+            fi
+            exit "$status"
+          }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if ! kill -0 "$app_pid" 2>/dev/null; then
+              echo 'Application exited before readiness.' >&2
+              exit 1
+            fi
+            if curl --fail --silent --max-time 2 http://127.0.0.1:5294/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo 'Application did not become ready.' >&2
+            exit 1
+          fi
+          python3 docs/smoke.py http://127.0.0.1:5294

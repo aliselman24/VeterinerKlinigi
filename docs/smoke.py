@@ -123,13 +123,24 @@ def main():
     Browser().request(query, 401)
     admin.request(query, 403)
     owner.request(f"/api/member/available-slots?serviceId={service}", 400)
+    owner.request(f"/api/member/available-slots?serviceId=0&date={date}", 400)
+    owner.request(f"/api/member/available-slots?serviceId={service}&date=invalid", 400)
+    owner.request("/api/member/pets/0/vaccinations", 400)
     assert json.loads(owner.request(query)[0])[0]["startsAt"] == "09:00:00"
     page, _ = owner.request("/Appointments/Create")
     assert "/api/member/available-slots?" in page
     print("PASS REST 200/400/401/403 ve Razor bağlantısı")
 
     mcp(Browser(), "tools/list", status=401)
+    mcp(owner, "tools/list", status=401)
+    mcp(Browser(), "tools/list", token="invalid-token", status=401)
+    _, anonymous_redirect = Browser().request("/Integration", 302)
+    assert "Login" in anonymous_redirect
+    _, admin_redirect = admin.request("/Integration", 302)
+    assert "AccessDenied" in admin_redirect
+    owner.request("/Integration/Token", 400, data=b"")
     owner.request(f"/api/member/pets/{pet}/vaccinations")
+    print("PASS MCP bearer zorunluluğu, geçersiz token, rol ve CSRF kontrolleri")
     token_response, _ = owner.form("/Integration/Token", {}, 200, from_path="/Integration")
     token = json.loads(token_response)["accessToken"]
     tools = mcp(Browser(), "tools/list", token=token)["tools"]
@@ -142,6 +153,8 @@ def main():
     appointment = json.loads(result["content"][0]["text"])["id"]
     assert call(token, "randevu_olustur", {**booking, "saat": "09:15"}).get("isError")
     assert not any(row["startsAt"] == "09:15:00" for row in json.loads(owner.request(query)[0]))
+    own_slots = json.loads(owner.request(f"{query}&excludeAppointmentId={appointment}")[0])
+    assert any(row["startsAt"] == "09:00:00" for row in own_slots)
     detail = f"/Appointments/Details/{appointment}"
     owner.request(detail)
     spare = {**booking, "saat": "11:00"}
@@ -164,9 +177,13 @@ def main():
 
     vet = Browser()
     vet.login(vet_email, PASSWORD)
+    vet.request(query, 403)
+    _, member_redirect = owner.request(f"/VetAppointments/Details/{appointment}", 302)
+    assert "AccessDenied" in member_redirect
     vet_detail = f"/VetAppointments/Details/{appointment}"
     vet.form(f"/VetAppointments/Approve/{appointment}", {}, from_path=vet_detail)
     vet.form(f"/VetAppointments/Complete/{appointment}", {}, from_path=vet_detail)
+    owner.request(f"{query}&excludeAppointmentId={appointment}", 409)
     vet.form(f"/VetAppointments/SaveExaminationNote/{appointment}", {
         "notes": "Smoke muayene notu"}, from_path=vet_detail)
     assert "Smoke muayene notu" in owner.request(detail)[0]
@@ -188,6 +205,9 @@ def main():
         assert "AccessDenied" in location
     other.request(f"/api/member/pets/{pet}/vaccinations", 404)
     other.request(f"{query}&excludeAppointmentId={appointment}", 404)
+    _, forbidden_delete = other.form(f"/Appointments/Delete/{appointment}", {}, from_path="/Integration")
+    assert "AccessDenied" in forbidden_delete
+    owner.request(detail)
     other_response, _ = other.form("/Integration/Token", {}, 200, from_path="/Integration")
     other_token = json.loads(other_response)["accessToken"]
     assert call(other_token, "asi_takvimi", {"hayvanAdi": f"Pamuk-{TAG}"}).get("isError")
